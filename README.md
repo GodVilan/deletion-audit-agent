@@ -6,7 +6,6 @@
 
 [![HackerRank Orchestrate: #56 of 4,090](https://img.shields.io/badge/HackerRank_Orchestrate-%2356_of_4%2C090-2EC866?logo=hackerrank&logoColor=white)](#result)
 [![Final score: 79.4/100](https://img.shields.io/badge/final_score-79.4%2F100-0A66C2)](#result)
-[![Sample status accuracy: 32/32](https://img.shields.io/badge/sample_status-32%2F32-brightgreen)](#results-32-public-samples-test-run-of-518)
 [![Tests: 21 passed](https://img.shields.io/badge/tests-21_passed-brightgreen?logo=pytest&logoColor=white)](code/tests)
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](code/requirements.txt)
@@ -23,13 +22,15 @@ For each deletion request, the pipeline:
 
 Built solo in 24 hours for **HackerRank Orchestrate (October 2026)**, challenge "Ghost Data Still Exists".
 
+Case study: https://srikanthreddynandireddy.me/work/deletion-audit
+
 ## Result
 
 **#56 of 4,090 participants (top 1.4%), final score 79.4/100.**
 
 ![HackerRank Orchestrate October 2026 scorecard: #56 of 4,090, final score 79.4/100. Chat transcript 9.2/10, AI judge interview 25.2/30, Output CSV 24.9/30, Code 20.1/30.](img/scorecard.png)
 
-On the 32 public sample cases: **status accuracy 32/32**, and **100% step-content precision** (every emitted step correct, ignoring step numbering).
+On the 32 public sample cases, the only ones with gold answers: field accuracy on gold steps 172/193 (89.1%) and step sequences exactly right on 17/32. Status was right on 32/32, but a perfect status score on samples this easy can't separate a good engine from a perfect one; the steps are where it falls short. The 518-case test set is scored by HackerRank.
 
 ## Dataset (not included)
 
@@ -57,7 +58,7 @@ python3 code/evaluation/main.py                # sample score + validator + dist
   - `ANTHROPIC_MODEL` (default `claude-opus-5-5`) and `MAX_WORKERS` (default 8) are optional.
   - The first keyed run extracts the screenshots and PDFs and caches the results in `code/cache/media/`.
 - **Without a key:**
-  - Intent uses the deterministic negation-aware classifier, which agreed with the agent on all 518 test requests.
+  - Intent uses the deterministic negation-aware classifier, which agreed with the agent on all 518 test requests. That shows the intent question was too easy on this set to tell the two apart, not that either one reads intent well.
   - Media can't be read unless `code/cache/media/` was populated by an earlier keyed run. Unread files are flagged `media_unread` in the run report and never guessed, so cases that depend on screenshot or PDF evidence will differ from a keyed run. On the samples, a run without a key or cache scores 31/32 on status instead of 32/32, because case_07's only evidence is a PDF; the integration test skips in that situation.
 
 ## Architecture
@@ -146,7 +147,7 @@ Each run's raw output is appended to `code/evaluation/run_history.md`, and `code
 
 | Metric | Meaning |
 |---|---|
-| status_accuracy | `deletion_status` equal to gold (headline; gate 32/32) |
+| status_accuracy | `deletion_status` equal to gold (gate 32/32) |
 | exact_steps_json | the whole parsed `steps_json` array equal to gold |
 | step P/R/F1 (7-field) | multiset match on all seven step fields (a missing step shifts `step_no` and penalises every later step) |
 | step P/R/F1 (6-field) | the same without `step_no`, which measures content regardless of numbering (gate: precision 1.0) |
@@ -158,10 +159,10 @@ Each run's raw output is appended to `code/evaluation/run_history.md`, and `code
 
 | Metric | Value |
 |---|---|
-| status accuracy | **32/32** |
+| status accuracy | 32/32 (at the ceiling: too easy to separate a good engine from a perfect one) |
 | exact steps_json | 17/32 |
 | step P / R / F1 (7-field) | 0.7907 / 0.7047 / 0.7452 |
-| step P / R / F1 (6-field) | **1.0** / 0.8912 / 0.9425 |
+| step P / R / F1 (6-field) | 1.0 (at the ceiling) / 0.8912 / 0.9425 |
 | field-level accuracy (aligned by resource_id + operation) | 172/193 (89.1%) on every field except step_no, 136/193 (70.5%) |
 | sequence exact | 17/32 (every miss is a missing step, never a mis-ordered one) |
 | custom evaluation cases | 7/7 rows across 6 synthetic cases pass |
