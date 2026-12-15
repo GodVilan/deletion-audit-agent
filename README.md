@@ -24,6 +24,8 @@ Built solo in 24 hours for **HackerRank Orchestrate (October 2026)**, challenge 
 
 Case study: https://srikanthreddynandireddy.me/work/deletion-audit
 
+The next edition's solution (December 2026, 80.3 / 100, rank 63 of 4,448) is at GodVilan/campaign-budget-agent.
+
 ## Result
 
 **#56 of 4,090 participants (top 1.4%), final score 79.4/100.**
